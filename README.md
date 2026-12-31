@@ -8,7 +8,7 @@ This is particularly useful after converting shader-mapped hair curves to a mesh
 
 ## Install and use (local, no account)
 
-1. Download [`atlas_uv_copy.py`](atlas_uv_copy.py) from this repository. In Blender, open **Edit → Preferences → Add-ons → Install from Disk**, choose that file and enable **Atlas UV Copy**.
+1. Download the [official-format extension ZIP](packages/atlas_uv_copy-0.1.0.zip) ([SHA-256](packages/SHA256SUMS)). In Blender 4.3 or later, open **Edit → Preferences → Get Extensions → Install from Disk**, select the ZIP and enable **Atlas UV Copy** if it is not already enabled. This is a GitHub-hosted preview, not an approval or listing on extensions.blender.org. The [legacy single-file add-on](atlas_uv_copy.py) is still available; install **only one** of the two formats.
 2. Finish converting the cards into a static mesh in your own workflow. Select **one** mesh in Object Mode, which should have one active/render UV layer and a used material slot for every material. Each material uses this supported chain:
 
    `Texture Coordinate (UV) or UV Map → POINT Mapping → flat Image Texture → Principled BSDF → Material Output`
@@ -35,11 +35,21 @@ PYTHONDONTWRITEBYTECODE=1 blender --background --factory-startup \
 
 The native test generates a fictional 32×16 RGBA atlas and 12 synthetic cards with three per-material transforms, then exports/reimports FBX using Blender itself. Baseline FBX UVs match 0/48 expected transformed corners (48/48 raw source corners); the export copy matches 48/48 analytically expected transformed corners. A separate two-material shared-edge fixture preserves 8/8 corner UVs; the original source mesh/materials/atlas bytes remain unchanged, and the saved source PNG bytes are embedded unchanged in the candidate FBX. Fourteen unsupported cases verify that no new mesh/object/material datablocks are left on preflight rejection.
 
-A separate native Cycles CPU render test uses a fictional palette atlas on six cards / three material groups and compares the actual output of the copy routine used by the operator to the original shader. All 98,304 RGBA channels match exactly; an unbaked control differs in 41,966 channels. Reproduce with `blender -b -t 2 --python-exit-code 9 --python test_visual_equivalence.py`. The render comparison above is generated from those synthetic tests, not an artist’s asset. Installation, enable and disable were exercised in an isolated Blender preferences directory.
+A separate native Cycles CPU render test uses a fictional palette atlas on six cards / three material groups and compares the actual output of the copy routine used by the operator to the original shader. All 98,304 RGBA channels match exactly; an unbaked control differs in 41,966 channels. Reproduce with `blender -b -t 2 --python-exit-code 9 --python test_visual_equivalence.py`. The render comparison above is generated from those synthetic tests, not an artist’s asset. The ZIP additionally passes Blender's official extension validator and was installed and enabled with Blender 4.3.2 in an isolated user repository. In a fresh Blender process, the installed extension registered its operator and exported/reimported the 12-card fixture (48/48 transformed UV corners, unchanged original and identical embedded texture bytes); removal was then verified in another fresh process. This is not a GUI interaction test or a third-party marketplace review.
 
 The preview is tested on Linux Blender 4.3.2, **not** independently run by an outside artist or inside Marmoset Toolbag, Unity, Unreal or Windows/macOS Blender. Native FBX reimport proves corner coordinates, not matching appearance in every application. Confirm the actual target rendering and alpha behavior with your own existing asset. No telemetry, networking, automatic uploads or data collection.
 
 If you try the preview with a supported material chain, please report the Blender version, target importer, expected vs. observed UVs or visible appearance, and any error via [Issues](https://github.com/sunxiuguo/atlas-uv-copy/issues). Do not upload private models or textures. AI-assisted source; native tests and limits are disclosed.
+
+## Build the extension ZIP locally
+
+The ZIP and legacy add-on use the same implementation. From this checkout, with Python 3.11+ and Blender 4.3+ installed:
+
+```sh
+python build_extension.py ./out
+```
+
+The script uses Blender's extension builder and validator, checks the four expected package files byte-for-byte, and refuses to overwrite an existing archive. No network, external dependencies or user preferences are needed for building. The downloadable ZIP is identified by its SHA-256; archive timestamps can differ across builds. The installed-extension smoke test (`test_installed_extension.py`) requires that the ZIP already be enabled in the default user extension repository of an isolated Blender profile.
 
 ## License
 

@@ -1,0 +1,11 @@
+schema_version = "1.0.0"
+id = "atlas_uv_copy"
+version = "0.1.0"
+name = "Atlas UV Copy"
+tagline = "Bake static atlas mapping into UVs on an export copy"
+maintainer = "Atlas UV Copy contributors"
+type = "add-on"
+website = "https://github.com/sunxiuguo/atlas-uv-copy"
+tags = ["UV"]
+blender_version_min = "4.3.0"
+license = ["SPDX:GPL-3.0-or-later"]
